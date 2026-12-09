@@ -100,7 +100,8 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          python -m pip install --upgrade kaggle
+          # six: kaggle 2.2.5 imports it but does not declare it as a dependency
+          python -m pip install --upgrade kaggle six
           ./publish/kaggle/kernels/push.sh
 
   fetch-teaser:
@@ -156,7 +157,8 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          python -m pip install --upgrade kaggle
+          # six: kaggle 2.2.5 imports it but does not declare it as a dependency
+          python -m pip install --upgrade kaggle six
           RDDAC_TEASER_SRC="$PWD/data" ./publish/kaggle/upload.sh version
 
   huggingface:
