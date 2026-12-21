@@ -5,6 +5,24 @@ All notable changes to the `rddac` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-5589)
 independently of the package.
 
+## [2.2.0] - 2026-12-21
+
+### Added
+- `rddac info --files [VERSION]` lists the files of a dataset version by the names that
+  `rddac download --files` accepts, with size and description. Piped or redirected, it
+  prints the names only, one per line.
+- `rddac download --skip-existing` skips files that are already in the output directory
+  with the size and MD5 checksum DaRUS lists, so an interrupted download can be resumed
+  and a repeated one fetches only what is missing or changed. The DDACS simulations are
+  checked in the same way.
+- Publishing: a minor or major release (tag `X.Y.0`) gets a release page on GitHub with the
+  changelog section of that version, written by `publish/release_notes.py`.
+- Documentation: the start page shows the DaRUS file download count.
+
+### Changed
+- `rddac info` and `rddac download` take their options from the `ddacs` package, so an
+  option added there is available here without a change. Requires `ddacs>=3.3.0`.
+
 ## [2.1.3] - 2026-12-21
 
 ### Fixed
@@ -109,7 +127,8 @@ independently of the package.
   PyTorch `RDDACDataset`, plotting helpers, documentation and six tutorial
   notebooks.
 
-[Unreleased]: https://github.com/BaumSebastian/RDDAC/compare/2.1.3...HEAD
+[Unreleased]: https://github.com/BaumSebastian/RDDAC/compare/2.2.0...HEAD
+[2.2.0]: https://github.com/BaumSebastian/RDDAC/compare/2.1.3...2.2.0
 [2.1.3]: https://github.com/BaumSebastian/RDDAC/compare/2.1.2...2.1.3
 [2.0.0]: https://github.com/BaumSebastian/RDDAC/compare/1.1.2...2.0.0
 [1.1.2]: https://github.com/BaumSebastian/RDDAC/compare/1.1.1...1.1.2
