@@ -5,6 +5,13 @@ All notable changes to the `rddac` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-5589)
 independently of the package.
 
+## [Unreleased]
+
+### Changed
+- Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
+  `scripts/check_manifest.py` reports when DaRUS or Zenodo show another dataset version
+  than the manifest describes. Tests keep the package default version equal to it.
+
 ## [2.2.0] - 2026-12-21
 
 ### Added
