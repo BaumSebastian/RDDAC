@@ -5,6 +5,21 @@ All notable changes to the `rddac` package are documented here. The format follo
 `bumpver` tags. The dataset itself is versioned on DaRUS (doi:10.18419/DARUS-5589)
 independently of the package.
 
+## [2.1.3] - 2026-12-21
+
+### Fixed
+- `rddac.load()` takes the download link and checksum of every file from the DaRUS API
+  when it fetches the manifest from DaRUS. The `metadata.json` published with dataset 2.0
+  links to the zips of dataset 1.0; the data files on DaRUS are correct.
+- `docs/metadata.json` describes dataset 2.0, with the links and checksums of its files.
+
+### Added
+- `croissant.with_live_links` and `croissant.fetch_darus_files`.
+- `scripts/check_manifest.py` compares the manifest with a local folder, the DaRUS draft
+  or the published files on DaRUS and Zenodo.
+- Publishing: the teaser takes `metadata.json` from the repository and stops if a data
+  file does not match it.
+
 ## [2.0.0] - 2026-09-15
 
 ### Changed
@@ -94,7 +109,8 @@ independently of the package.
   PyTorch `RDDACDataset`, plotting helpers, documentation and six tutorial
   notebooks.
 
-[Unreleased]: https://github.com/BaumSebastian/RDDAC/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/BaumSebastian/RDDAC/compare/2.1.3...HEAD
+[2.1.3]: https://github.com/BaumSebastian/RDDAC/compare/2.1.2...2.1.3
 [2.0.0]: https://github.com/BaumSebastian/RDDAC/compare/1.1.2...2.0.0
 [1.1.2]: https://github.com/BaumSebastian/RDDAC/compare/1.1.1...1.1.2
 [1.1.1]: https://github.com/BaumSebastian/RDDAC/compare/1.1.0...1.1.1
