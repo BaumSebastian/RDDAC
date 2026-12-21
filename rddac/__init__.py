@@ -23,7 +23,7 @@ Note: prefer ``rddac.streaming.iter_view`` (or ``RDDACDataset``) over
 walks the full multi-GB zips per view and is impractically slow there.
 """
 
-__version__ = "2.1.3"
+__version__ = "2.2.0"
 
 from . import streaming
 from .croissant import add_view, load
