@@ -52,7 +52,7 @@
   "name": "Real Deep Drawing and Cutting (RDDAC) Dataset",
   "description": "The Real Deep Drawing and Cutting (RDDAC) Dataset is the experimental counterpart to the DDACS simulation dataset. It contains physical measurements from a deep drawing and cutting process for DP600 sheet metal, captured on modified quadratic cups, and is intended for studying the deviation between finite element simulation and physical reality.\n\nThe dataset comprises approximately 9000 experiments spanning two base geometries (concave, convex) crossed with three blankholder forces (100, 300, 500 kN) and three lubrication patterns (coarse, medium, fine), giving 18 categories with up to 500 repetitions each. Each experiment is stored as a HDF5 file and captures, where available: press force and process signals (load cells and temperature); a sheet thickness traverse; an oil film traverse; and 3D laser scans (height and luminescence) of the part after deep drawing (OP10) and after cutting (OP20).\n\nEach HDF5 file carries named scalar root attributes matching the columns of process_parameters.csv (process_parameters.tab on the DaRUS UI), the central index that maps every experiment to its parameters, data availability flags, and a recommended ML train, validation, and test split. A sample.zip (one experiment per category, 18 files in total) is provided for fast preview without downloading the full dataset. A Croissant 1.1 manifest (metadata.json) describes every field for direct use with mlcroissant. The accompanying Python package includes an optional preprocessing step that reconstructs cleaned 3D point clouds and aligns them to the matching DDACS simulations.",
   "url": "https://doi.org/10.18419/DARUS-5589",
-  "version": "1.0",
+  "version": "2.0",
   "license": "http://creativecommons.org/licenses/by/4.0",
   "citeAs": "Baum, S., Heinzelmann, P., Clauß, P. et al. Statistical Analysis of Simulation-to-Reality Deviation in Deep Drawing with a Benchmark Dataset. Trans Indian Inst Met 79, 176 (2026).",
   "datePublished": "2026-06-01",
@@ -90,7 +90,7 @@
       "name": "process_parameters.csv",
       "description": "Per-experiment parameter table; join to HDF5 files via `index`.",
       "encodingFormat": "text/csv",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/656967?format=original",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/659888?format=original",
       "md5": "8a0d52ca7032d4550aebc8740d46efdf",
       "contentSize": "446989 B"
     },
@@ -99,9 +99,9 @@
       "@id": "concave_zip",
       "name": "concave.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/594673",
-      "md5": "853540085b144d6e7ece154a9e204a19",
-      "contentSize": "45164424057 B",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/659883",
+      "md5": "f6292d9c5b9d9649936b8940cf2fd5fa",
+      "contentSize": "45183651915 B",
       "description": "Raw experimental measurements for the concave geometry (4491 experiments). One HDF5 file per experiment. The 9 concave experiments shown in sample.zip are not repeated here."
     },
     {
@@ -109,9 +109,9 @@
       "@id": "convex_zip",
       "name": "convex.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/594674",
-      "md5": "30cb9044460449f5f93b4ce5eb60f552",
-      "contentSize": "41597698870 B",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/659884",
+      "md5": "0b86cc2def2aeb7a9575fbb756ee507a",
+      "contentSize": "41616920362 B",
       "description": "Raw experimental measurements for the convex geometry (4491 experiments). One HDF5 file per experiment. The 9 convex experiments shown in sample.zip are not repeated here."
     },
     {
@@ -119,7 +119,7 @@
       "@id": "sample_zip",
       "name": "sample.zip",
       "encodingFormat": "application/zip",
-      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/656966",
+      "contentUrl": "https://darus.uni-stuttgart.de/api/access/datafile/659885",
       "md5": "e22c0c19f7cb79a3ffdd6089d479c231",
       "contentSize": "173855325 B",
       "description": "Small sample (one experiment per category, 18 files) for quick tryout and testing without downloading the full dataset. These experiments are not repeated in concave.zip / convex.zip."

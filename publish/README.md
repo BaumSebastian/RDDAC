@@ -14,10 +14,28 @@ the public surfaces fresh automatically:
 | major (e.g. `2.0.0`) | ✓ | ✓ | ✓ (one DaRUS fetch, shared) | ✓ |
 
 Zenodo is not part of CI: on a major release, upload the files manually on
-zenodo.org (step 4 below prepares a new-version draft via the API if preferred).
+zenodo.org, see the next section.
 
 Order on a major: publish the new version on **DaRUS first**, then push the tag —
 the CI fetch reads DaRUS anonymously at tag time.
+
+## Releasing a dataset version (DaRUS and Zenodo)
+
+```bash
+# 1. DaRUS: upload everything to the draft (leave out --apply for a preview)
+python .helper/v2/upload.py push --version 3.0 --apply
+# 2. review the draft on DaRUS and click Publish once
+# 3. Zenodo: upload the teaser files by hand, with the new docs/metadata.json
+# 4. check both
+python scripts/check_manifest.py
+```
+
+`metadata.json` links to the files on DaRUS, and a file gets its link when it is
+uploaded to the draft. So step 1 uploads the data files first, builds `metadata.json`
+from the draft, uploads it last and checks the draft. All of this is one version.
+
+If a big zip fails, upload it by hand to the draft and run step 1 again: files that are
+already there are skipped. Never upload `metadata.json` by hand before the data files.
 
 ## Manual upload commands (first publish / ad hoc)
 
@@ -47,7 +65,7 @@ That's it. Re-run any of the three to update that target.
   (huggingface.co/settings/tokens) — locally; CI uses the `HF_TOKEN` secret in
   the `huggingface` environment.
 - **Data**: defaults to `./data`; override with `RDDAC_TEASER_SRC=<data source dir>`
-  to stage from wherever the bundle lives (a dir with `metadata.json`,
+  to stage from wherever the bundle lives (a dir with
   `process_parameters.csv`, `h5/sample.zip`, and ideally `rddac_documentation.pdf`;
   without the PDF there, it is taken from `.helper/v1/documentation/`).
 
@@ -55,7 +73,8 @@ That's it. Re-run any of the three to update that target.
 
 **`stage_teaser.sh`** builds `publish/.staging/` from `$RDDAC_TEASER_SRC` (default `./data`):
 `data/{metadata.json, process_parameters.csv, h5/sample.zip}` + `rddac_documentation.pdf`
-+ `README.md`. All three uploaders call it first.
++ `README.md`. The manifest is `docs/metadata.json`; staging stops if the data does not
+match it. All three uploaders call it first.
 
 | Command | What it uploads | Notes |
 |---|---|---|

@@ -37,14 +37,21 @@ for col, desc in croissant.process_parameters_descriptions(ds).items():
     print(col, ":", desc)
 ```
 
-`croissant.METADATA_URL` is the DaRUS download URL for `metadata.json`.
+`croissant.METADATA_URL` is the DaRUS download URL for `metadata.json`. When `rddac.load()` fetches the manifest from there, it takes the download link and checksum of every file from the DaRUS API, so they always belong to the latest dataset version.
 
 ## Without the `rddac` package
+
+Any Croissant tool can load the dataset from the manifest alone, the files are downloaded from DaRUS through the links in it:
 
 ```python
 import mlcroissant as mlc
 
-ds = mlc.Dataset(jsonld="{{ metadata_url() }}")
-for record in ds.records("force-curve"):
+ds = mlc.Dataset(jsonld="https://raw.githubusercontent.com/BaumSebastian/RDDAC/main/docs/metadata.json")
+for record in ds.records("process-parameters"):
     ...
 ```
+
+The HDF5 views, for example `force-curve`, read from all zips, so `mlcroissant` downloads the full release ({{ total_size() }}) before the first record.
+
+!!! warning "Dataset 2.0: use the manifest from GitHub, not the one on DaRUS"
+    The data files of dataset 2.0 on DaRUS are correct, but the links inside its `metadata.json` point to the zips of version 1.0, whose convex force data is assigned to the wrong experiments. The manifest on GitHub has the correct links. `rddac download`, `open_h5`, `iter_view` and `RDDACDataset` are not affected.

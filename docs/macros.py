@@ -3,7 +3,7 @@
 This module is documentation-only. Structural constants (experiment counts,
 category grid) live at the top. File names, sizes, and descriptions are read
 from the committed Croissant manifest (`docs/metadata.json`, regenerated from
-DaRUS by `.helper/v1/build_croissant.py`), so nothing file-related is
+DaRUS by `.helper/v2/build_croissant.py`), so nothing file-related is
 hand-maintained here.
 """
 
@@ -80,7 +80,7 @@ def _size_of(*names: str) -> int:
 # Preference order:
 #   1. docs/metadata.json   — bundled with the docs build; what RTD uses.
 #                             Version-locked to the git tag; refreshed by
-#                             .helper/v1/build_croissant.py on each release.
+#                             .helper/v2/build_croissant.py on each release.
 #   2. data/upload/metadata.json — local developer copy.
 #   3. DaRUS URL            — last-resort network fetch.
 # ---------------------------------------------------------------------------
@@ -231,14 +231,6 @@ def define_env(env):
     def small_test_files() -> str:
         """Space-separated list used by `rddac download --small`."""
         return " ".join(SMALL_TEST_FILES)
-
-    @env.macro
-    def metadata_url() -> str:
-        """DaRUS download URL for `metadata.json` (resolved via the API)."""
-        try:
-            return _croissant.metadata_url()
-        except Exception:
-            return "https://darus.uni-stuttgart.de/dataset.xhtml?persistentId=doi:10.18419/DARUS-5589"
 
     @env.macro
     def rddac_version() -> str:

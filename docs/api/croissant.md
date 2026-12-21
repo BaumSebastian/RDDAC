@@ -22,6 +22,8 @@
     options:
       members:
         - metadata_url
+        - with_live_links
+        - fetch_darus_files
         - resolve_source
         - field_map
         - process_parameters_descriptions

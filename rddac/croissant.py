@@ -9,6 +9,9 @@ identical between the datasets, so ``add_view`` & friends pass through as-is.
 
 from __future__ import annotations
 
+import copy
+import json
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +65,45 @@ def resolve_source(source: str | Path | None = None, data_dir: str | Path | None
     return _ddacs_croissant.resolve_source(source, data_dir, spec=RDDAC_SPEC)
 
 
+def darus_files(entries: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Map file name to download url, md5 and size for the ``files`` of a DaRUS version."""
+    files = {}
+    for entry in entries:
+        data = entry["dataFile"]
+        name = data["filename"]
+        url = f"{RDDAC_SPEC.darus_base_url}/api/access/datafile/{data['id']}"
+        if data.get("originalFileName"):  # DaRUS lists an ingested csv as .tab
+            name = data["originalFileName"]
+            url += "?format=original"
+        files[name] = {"url": url, "md5": data["md5"], "size": data.get("originalFileSize") or data["filesize"]}
+    return files
+
+
+def fetch_darus_files(version: str = ":latest-published", token: str | None = None) -> dict[str, dict[str, Any]]:
+    """:func:`darus_files` of one dataset version, e.g. ``"2.0"`` or ``":draft"`` (needs a token)."""
+    base = RDDAC_SPEC.darus_base_url
+    api = f"{base}/api/datasets/:persistentId/versions/{version}?persistentId={RDDAC_SPEC.dataset_doi}"
+    request = urllib.request.Request(api, headers={"X-Dataverse-key": token} if token else {})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return darus_files(json.load(response)["data"]["files"])
+
+
+def with_live_links(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of ``manifest`` with the current DaRUS download links.
+
+    Takes link, checksum and size of every file from the latest published version.
+    The manifest published with dataset 2.0 needs this: its links lead to the zips
+    of version 1.0.
+    """
+    manifest = copy.deepcopy(manifest)
+    files = fetch_darus_files()
+    for node in manifest["distribution"]:
+        live = files.get(node.get("name"))
+        if node.get("@type") == "cr:FileObject" and live:
+            node.update(contentUrl=live["url"], md5=live["md5"], contentSize=f"{live['size']} B")
+    return manifest
+
+
 def load(
     source: str | Path | None = None,
     data_dir: str | Path | None = DEFAULT_DATA_DIR,
@@ -74,6 +116,12 @@ def load(
     to use those local copies instead of refetching from DaRUS.
 
     Pass ``data_dir=None`` to opt out of local-file discovery and force
-    `mlcroissant` to download via its own cache.
+    `mlcroissant` to download via its own cache. A manifest fetched from DaRUS
+    gets its download links from :func:`with_live_links`.
     """
-    return _ddacs_croissant.load(source, data_dir, spec=RDDAC_SPEC)
+    resolved = resolve_source(source, data_dir)
+    if source is not None or not resolved.startswith(("http://", "https://")):
+        return _ddacs_croissant.load(source, data_dir, spec=RDDAC_SPEC)
+    manifest = with_live_links(_load_jsonld_dict(resolved))
+    mapping = _build_mapping(manifest, data_dir) if data_dir is not None else None
+    return mlc.Dataset(jsonld=manifest, mapping=mapping)
