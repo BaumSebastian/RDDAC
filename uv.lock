@@ -502,7 +502,7 @@ wheels = [
 
 [[package]]
 name = "ddacs"
-version = "3.2.4"
+version = "3.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -518,9 +518,9 @@ dependencies = [
     { name = "requests" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/ae/53a8bb61916132275200356143524d18f6723e5fcb94aeb1d23e601fb3c1/ddacs-3.2.4.tar.gz", hash = "sha256:774c62d963ca85c768a438b522b4a56ac81b45bd11be80b33621486b3c5bdfdb", size = 53600, upload-time = "2026-12-14T15:08:58.832Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/49/dc854495767976443d740eaff5b46dee6912f9e804d423538e8c16a4b94f/ddacs-3.3.0.tar.gz", hash = "sha256:6aec1e33887e416cca93687ac020f92cc2a8d743ce8f792edbec4468a2557b3c", size = 58923, upload-time = "2026-12-21T13:20:46.673Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/97/3cabffdbd9b10a2e02418e9ad161e75981135cb1a81975c05d46589959ea/ddacs-3.2.4-py3-none-any.whl", hash = "sha256:68bb1070133d9073b6c2047b0f4a914110766d9c511a173e1c1175d26fa08c33", size = 40710, upload-time = "2026-12-14T15:08:57.745Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/a5/ce7fb824ca4cfa7832f9275e8cc9d40d4a9623b9e3b1b7aad46118ecfc54/ddacs-3.3.0-py3-none-any.whl", hash = "sha256:572c843d1c4be002348c80192b82d2a27991b5201e8cd7a60014ff1326b0e45a", size = 43126, upload-time = "2026-12-21T13:20:45.605Z" },
 ]
 
 [[package]]
@@ -2413,7 +2413,7 @@ wheels = [
 
 [[package]]
 name = "rddac"
-version = "2.1.1"
+version = "2.1.3"
 source = { editable = "." }
 dependencies = [
     { name = "ddacs" },
@@ -2468,7 +2468,7 @@ torch = [
 requires-dist = [
     { name = "black", marker = "extra == 'dev'", specifier = ">=24.0.0" },
     { name = "bumpver", marker = "extra == 'dev'", specifier = ">=2023.1129" },
-    { name = "ddacs", specifier = ">=3.2.4,<4" },
+    { name = "ddacs", specifier = ">=3.3.0,<4" },
     { name = "h5py", specifier = ">=3.8.0" },
     { name = "joblib", marker = "extra == 'preprocessing'", specifier = ">=1.3" },
     { name = "matplotlib", specifier = ">=3.7.0" },

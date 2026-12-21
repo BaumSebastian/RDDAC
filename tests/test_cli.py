@@ -7,6 +7,7 @@ is set (see the ``small_data_dir`` fixture).
 """
 
 import argparse
+import hashlib
 import zipfile
 from unittest.mock import MagicMock, patch
 
@@ -19,6 +20,7 @@ from rddac.cli import (
     _dataset_title,
     _file_info,
     _matches,
+    build_parser,
     cmd_download,
     cmd_info,
     main,
@@ -265,6 +267,29 @@ class TestArgumentParsing:
                 args = mock_info.call_args[0][0]
                 assert args.token == "my-secret-token"
 
+    def test_info_files_option(self):
+        """`info --files` takes an optional version (option defined in ddacs)."""
+        parser = build_parser()
+        assert parser.parse_args(["info"]).files is None
+        assert parser.parse_args(["info", "--files"]).files == DEFAULT_VERSION
+        assert parser.parse_args(["info", "--files", "1.0"]).files == "1.0"
+
+    def test_download_skip_existing_flag(self):
+        """`download --skip-existing` is off by default (option defined in ddacs)."""
+        parser = build_parser()
+        assert parser.parse_args(["download"]).skip_existing is False
+        assert parser.parse_args(["download", "--skip-existing"]).skip_existing is True
+
+    def test_download_options_come_from_ddacs(self):
+        """Every `ddacs download` option exists here with the RDDAC defaults; `--no-sim` is the only extra."""
+        from ddacs.cli import build_parser as build_ddacs_parser
+
+        ddacs_args = vars(build_ddacs_parser().parse_args(["download"]))
+        rddac_args = vars(build_parser().parse_args(["download"]))
+        assert rddac_args.keys() - ddacs_args.keys() == {"no_sim"}
+        assert ddacs_args.keys() <= rddac_args.keys()
+        assert (rddac_args["version"], rddac_args["out"]) == (DEFAULT_VERSION, "./data")
+
 
 class TestCmdInfo:
     """Tests for cmd_info command."""
@@ -304,6 +329,29 @@ class TestCmdInfo:
         # metadataBlocks-derived title (which the mock doesn't include).
         assert "darus.uni-stuttgart.de" in captured.out
         assert "1.0" in captured.out
+
+    @patch("ddacs.cli._api_get")
+    def test_cmd_info_files_lists_the_names(self, mock_api_get, capsys):
+        """`info --files` prints the names `download --files` accepts (names only when not a terminal)."""
+        mock_api_get.return_value = _version_payload(
+            [
+                {"dataFile": {"id": 2, "filename": "sample.zip", "filesize": 10}},
+                {
+                    "dataFile": {
+                        "id": 1,
+                        "filename": "process_parameters.tab",
+                        "filesize": 5,
+                        "originalFileName": "process_parameters.csv",
+                        "originalFileSize": 4,
+                    }
+                },
+            ]
+        )
+
+        cmd_info(argparse.Namespace(token=None, files="2.0"))
+
+        assert "versions/2.0?persistentId=doi:10.18419/DARUS-5589" in mock_api_get.call_args[0][0]
+        assert capsys.readouterr().out.split() == ["process_parameters.csv", "sample.zip"]
 
 
 class TestCmdDownload:
@@ -518,6 +566,63 @@ class TestCmdDownload:
 
         captured = capsys.readouterr()
         assert "cancelled" in captured.out.lower()
+
+    @patch("ddacs.cli.requests.get")
+    @patch("ddacs.cli._api_get")
+    def test_cmd_download_skip_existing(self, mock_api_get, mock_requests_get, tmp_path, capsys):
+        """A local file with the size and MD5 DaRUS lists is not downloaded again."""
+        content = b"already here"
+        (tmp_path / "test.csv").write_bytes(content)
+        mock_api_get.return_value = _version_payload(
+            [
+                {
+                    "dataFile": {
+                        "id": 1,
+                        "filename": "test.csv",
+                        "filesize": len(content),
+                        "md5": hashlib.md5(content).hexdigest(),
+                    }
+                }
+            ]
+        )
+
+        cmd_download(_download_args(out=str(tmp_path), skip_existing=True))
+
+        mock_requests_get.assert_not_called()
+        assert (tmp_path / "test.csv").read_bytes() == content
+        assert "Already downloaded" in capsys.readouterr().out
+
+    @patch("ddacs.cli.requests.get")
+    @patch("ddacs.cli._api_get")
+    def test_cmd_download_skip_existing_reaches_the_simulations(self, mock_api_get, mock_requests_get, tmp_path):
+        """`--skip-existing` is passed on to the delegated `ddacs download` of the simulations."""
+        content = b"already here"
+        (tmp_path / "test.csv").write_bytes(content)
+        payload = _version_payload(
+            [
+                {
+                    "dataFile": {
+                        "id": 1,
+                        "filename": "test.csv",
+                        "filesize": len(content),
+                        "md5": hashlib.md5(content).hexdigest(),
+                    }
+                }
+            ]
+        )
+        mock_api_get.return_value = payload
+
+        with patch("subprocess.run") as mock_run:
+            mock_run.return_value = MagicMock(returncode=0)
+            cmd_download(_download_args(no_sim=False, out=str(tmp_path), skip_existing=True))
+            with_skip = mock_run.call_args[0][0]
+            cmd_download(_download_args(no_sim=False, out=str(tmp_path)))
+            without_skip = mock_run.call_args[0][0]
+
+        # The simulations are still fetched when every RDDAC file was skipped.
+        assert "--skip-existing" in with_skip
+        assert with_skip[with_skip.index("--out") + 1] == str(tmp_path / "simulation")
+        assert "--skip-existing" not in without_skip
 
 
 class TestSmallTestSet:

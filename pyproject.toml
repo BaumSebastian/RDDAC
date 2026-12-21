@@ -38,7 +38,7 @@ dependencies = [
     'tomli>=2.0; python_version < "3.11"',
     # Shared dataset machinery (DatasetSpec, streaming, h5 access, spec-aware
     # CLI) + the matching FEM simulations. <4: major bumps may remove API.
-    "ddacs>=3.2.4,<4",
+    "ddacs>=3.3.0,<4",
 ]
 
 [project.optional-dependencies]

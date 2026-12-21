@@ -10,6 +10,25 @@ Display dataset information and the list of available versions.
 rddac info
 ```
 
+### Options
+
+{{ cli_options("info") }}
+
+### Listing the files
+
+`rddac info --files` lists every file of a dataset version by the name that `rddac download --files` accepts, with its size and description.
+
+```bash
+# Files of the default version
+rddac info --files
+
+# Files of another version
+rddac info --files 1.0
+
+# Piped or redirected, the output is the names only, one per line
+rddac info --files | grep zip
+```
+
 ## `rddac download`
 
 Download dataset files from DaRUS.
@@ -56,12 +75,17 @@ rddac download --out /path/to/data
 # Download specific files only
 rddac download --files {{ small_test_files() }}
 
+# Repeat or resume a download: files that are already complete are skipped
+rddac download --skip-existing
+
 # Extract the zip files in place, keep the zip alongside
 rddac download --extract
 
 # Extract and remove the zip after a successful extraction
 rddac download --extract --remove-zip
 ```
+
+`--skip-existing` compares every file in the output directory with the size and MD5 checksum that DaRUS lists for it. A file that matches is skipped; a partial, changed or missing file is downloaded again. The same check applies to the DDACS simulations in `./data/simulation/`. Computing the checksum reads the whole file, which takes a few minutes for one of the large zips and is still far quicker than downloading it. Skipped zips are not extracted again, and a zip deleted with `--remove-zip` no longer counts as downloaded.
 
 After `--extract --remove-zip`, the HDF5 files are no longer wrapped in zips and `mlcroissant` cannot resolve the FileSet. See the [Loose HDF5 recipe](tutorials/loose-h5.md) for the appropriate iteration pattern in that case.
 

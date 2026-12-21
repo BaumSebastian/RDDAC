@@ -5,16 +5,19 @@ Provides commands to view dataset information and download files from the RDDAC
 experimental counterpart to DDACS, the full download also fetches the matching
 DDACS simulations (skip with --no-sim).
 
-The info/download implementation is `ddacs.cli`'s, called with
-``spec=RDDAC_SPEC`` (requires ddacs >= 3.2.1). Only the parser (prog,
---no-sim) and the simulation leg live here.
+The info/download implementation and the options of both commands are
+`ddacs.cli`'s, used with ``RDDAC_SPEC`` (requires ddacs >= 3.3.0), so an option
+added to `ddacs info` or `ddacs download` is available here as well. Only
+--no-sim and the simulation leg live here.
 
 Usage:
     rddac info                         # Show dataset info and versions
+    rddac info --files                 # List the files of the default version
     rddac download                     # Real measurements + DDACS simulations
     rddac download --no-sim            # Real measurements only (skip simulations)
     rddac download --small             # Small sample bundle (quick start)
     rddac download --files a.zip       # Download specific files
+    rddac download --skip-existing     # Skip files that are already complete
     rddac download --extract           # Also extract zips next to the zip
     rddac download --extract --remove-zip
     rddac download --quiet             # No output/progress; implies --yes
@@ -129,6 +132,8 @@ def _download_simulations(args: argparse.Namespace) -> int:
         cmd.append("-y")
     if getattr(args, "quiet", False):
         cmd.append("--quiet")
+    if getattr(args, "skip_existing", False):
+        cmd.append("--skip-existing")
     if args.extract:
         cmd.append("--extract")
     if args.remove_zip:
@@ -150,22 +155,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--token", help="DaRUS API token (for draft access)")
     sub = parser.add_subparsers(dest="command", help="Command")
 
-    sub.add_parser("info", help="Show dataset info and versions")
+    # The options of info and download are the ones of the ddacs CLI.
+    info = sub.add_parser("info", help="Show dataset info and versions")
+    _ddacs_cli.add_info_arguments(info, RDDAC_SPEC)
 
     dl = sub.add_parser("download", help="Download dataset files")
-    dl.add_argument("version", nargs="?", default=DEFAULT_VERSION, help=f"Dataset version (default: {DEFAULT_VERSION})")
-    dl.add_argument("--files", nargs="+", metavar="FILE", help="Specific filenames to download")
-    dl.add_argument("--small", action="store_true", help="Download the small sample bundle")
+    _ddacs_cli.add_download_arguments(dl, RDDAC_SPEC)
     dl.add_argument(
         "--no-sim", action="store_true", help="Download only the real measurements (skip the DDACS simulations)"
     )
-    dl.add_argument(
-        "--out", metavar="PATH", default=DEFAULT_DATA_DIR, help=f"Output directory (default: {DEFAULT_DATA_DIR})"
-    )
-    dl.add_argument("-y", "--yes", action="store_true", help="Skip confirmation prompt")
-    dl.add_argument("-q", "--quiet", action="store_true", help="No output or progress bars; implies --yes")
-    dl.add_argument("--extract", action="store_true", help="Extract downloaded zips into their directory")
-    dl.add_argument("--remove-zip", action="store_true", help="Delete zips after extraction (with --extract)")
 
     add_preprocess_parser(sub)
     return parser

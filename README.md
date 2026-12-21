@@ -83,11 +83,14 @@ rddac download --no-sim
 
 # Show available versions on DaRUS.
 rddac info
+
+# List the files of a version, by the names `rddac download --files` accepts.
+rddac info --files
 ```
 
 Files land in `./data` by default. The same path is the default for `rddac.load(data_dir=...)`, `rddac preprocess --data-dir` and `RDDACDataset(data_dir=...)`, so no further configuration is needed.
 
-All options (`--files`, `--out`, `--extract`, `--remove-zip`, `--quiet`, the global `--token`) are documented in the [CLI reference](https://rddac.readthedocs.io/en/latest/cli/).
+All options (`--files`, `--skip-existing`, `--out`, `--extract`, `--remove-zip`, `--quiet`, the global `--token`) are documented in the [CLI reference](https://rddac.readthedocs.io/en/latest/cli/).
 
 By default zip files are kept on disk and are *not* extracted; `mlcroissant` reads HDF5 members in place. Pass `--extract --remove-zip` to switch to a loose-HDF5 layout instead; see the [Loose HDF5 recipe](https://rddac.readthedocs.io/en/latest/tutorials/loose-h5/).
 
