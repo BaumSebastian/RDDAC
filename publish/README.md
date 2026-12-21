@@ -41,6 +41,11 @@ version of the release in its citation. Step 4 takes `metadata.json` from the re
 and stops if the sample or the PDF is not the file published on DaRUS. The Zenodo version
 field comes from `docs/metadata.json`.
 
+The Croissant gallery of MLCommons can hold a copy of `docs/metadata.json`, as
+`datasets/1.1/rddac/metadata.json` in `github.com/mlcommons/croissant`. A new dataset version
+needs a pull request there with the new file. The check of the last step reports the copy
+when it is not the one of the repository.
+
 `metadata.json` links to the files on DaRUS, and a file gets its link when it is
 uploaded to the draft. So step 1 uploads the data files first, builds `metadata.json`
 from the draft, uploads it last and checks the draft. All of this is one version.

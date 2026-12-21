@@ -322,3 +322,31 @@ class TestDatasetVersion:
         zenodo["rddac_documentation.pdf"]["md5"] = "new"
         assert checker.find_problems(manifest, zenodo, False, darus) == []
         assert checker.find_problems(manifest, zenodo, False) == []  # a local folder: nothing to compare
+
+    def test_checker_compares_the_copy_in_the_croissant_gallery(self, tmp_path, monkeypatch):
+        import importlib.util
+        import io
+        import urllib.error
+
+        spec = importlib.util.spec_from_file_location("check_manifest", self.root / "scripts/check_manifest.py")
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        assert "/datasets/1.1/rddac/metadata.json" in checker.GALLERY_URL
+        manifest = tmp_path / "metadata.json"
+        manifest.write_text('{"version": "2.0", "distribution": []}')
+
+        def gallery_holds(body):
+            monkeypatch.setattr(checker.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(body))
+
+        gallery_holds(b'{"distribution": [],  "version": "2.0"}\n')  # same content, other layout
+        assert checker.gallery_problems(manifest) == []
+        gallery_holds(b'{"version": "1.0", "distribution": []}')
+        assert checker.gallery_problems(manifest) == [
+            "metadata.json: not the content of metadata.json in the repository"
+        ]
+
+        def not_there(request, timeout):
+            raise urllib.error.HTTPError(checker.GALLERY_URL, 404, "Not Found", None, None)
+
+        monkeypatch.setattr(checker.urllib.request, "urlopen", not_there)
+        assert checker.gallery_problems(manifest) is None

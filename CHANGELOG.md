@@ -14,6 +14,8 @@ independently of the package.
 - Publishing: the teaser takes the documentation PDF from the newest build and stops if it
   is not the file published on DaRUS; `scripts/check_manifest.py` compares it on Zenodo too.
   The release steps use `publish/zenodo/upload.py` instead of an upload by hand.
+- Publishing: `scripts/check_manifest.py` compares the copy of the manifest in the Croissant
+  gallery of MLCommons with `docs/metadata.json`, once the dataset is listed there.
 
 ## [2.2.0] - 2026-12-21
 

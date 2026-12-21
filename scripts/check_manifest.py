@@ -4,13 +4,14 @@
 Compares md5 and size (on DaRUS also the download link) of every file in
 docs/metadata.json with a local folder, DaRUS or Zenodo, and checks that the
 metadata.json found there is the same file. Online it also checks that DaRUS and Zenodo
-show the dataset version the manifest describes. Online checks only read file listings, so they do not count as downloads.
-Exits nonzero on any mismatch.
+show the dataset version the manifest describes, and compares the copy in the Croissant
+gallery of MLCommons if the dataset is listed there. Online checks only read file
+listings, so they do not count as downloads. Exits nonzero on any mismatch.
 
 Usage:
   python scripts/check_manifest.py --folder DIR   # a local folder, e.g. the files for Zenodo
   python scripts/check_manifest.py --draft        # the DaRUS draft, BEFORE publishing it
-  python scripts/check_manifest.py                # after publishing: DaRUS and Zenodo
+  python scripts/check_manifest.py                # after publishing: DaRUS, Zenodo, Croissant gallery
 
 --draft needs DARUS_API_TOKEN in the environment or in .env.
 """
@@ -32,6 +33,8 @@ from rddac.spec import RDDAC_SPEC
 
 ROOT = Path(__file__).resolve().parents[1]
 ZENODO_RECORD = json.loads((ROOT / "publish" / "zenodo" / "metadata.json").read_text())["record_id"]
+# The copy in the Croissant gallery of MLCommons, see publish/README.md.
+GALLERY_URL = "https://raw.githubusercontent.com/mlcommons/croissant/main/datasets/1.1/rddac/metadata.json"
 
 
 def api_token() -> str:
@@ -98,6 +101,21 @@ def version_problems(manifest_path: Path, shown: str | None, major_only: bool) -
     if same:
         return []
     return [f"version: shows {shown or 'no version'}, the manifest describes {expected}"]
+
+
+def gallery_problems(manifest_path: Path) -> list[str] | None:
+    """Compare the copy in the Croissant gallery with the manifest. ``None``: no copy there."""
+    request = urllib.request.Request(GALLERY_URL, headers={"User-Agent": "manifest-check/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            copy = json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+    if copy == json.loads(manifest_path.read_text()):
+        return []
+    return ["metadata.json: not the content of metadata.json in the repository"]
 
 
 def find_problems(
@@ -169,6 +187,13 @@ def main() -> None:
         for problem in problems:
             print(f"  ! {problem}")
         failed |= bool(problems)
+    if not args.folder and not args.draft:
+        problems = gallery_problems(args.manifest)
+        if problems is not None:  # None: the dataset is not in the gallery
+            print(f"Croissant gallery: {'PROBLEMS' if problems else 'OK'}")
+            for problem in problems:
+                print(f"  ! {problem}")
+            failed |= bool(problems)
     sys.exit(failed)
 
 
