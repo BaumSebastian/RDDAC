@@ -11,6 +11,9 @@ independently of the package.
 - Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
   `scripts/check_manifest.py` reports when DaRUS or Zenodo show another dataset version
   than the manifest describes. Tests keep the package default version equal to it.
+- Publishing: the teaser takes the documentation PDF from the newest build and stops if it
+  is not the file published on DaRUS; `scripts/check_manifest.py` compares it on Zenodo too.
+  The release steps use `publish/zenodo/upload.py` instead of an upload by hand.
 
 ## [2.2.0] - 2026-12-21
 

@@ -303,3 +303,22 @@ class TestDatasetVersion:
         ]
         assert checker.version_problems(manifest, "", major_only=False)  # field left empty
         assert checker.version_problems(manifest, "3.0", major_only=True)
+
+    def test_checker_compares_files_outside_the_manifest_with_darus(self, tmp_path):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("check_manifest", self.root / "scripts/check_manifest.py")
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        manifest = tmp_path / "metadata.json"
+        manifest.write_text('{"version": "2.0", "distribution": []}')
+        same = {"md5": checker.md5_of(manifest), "size": manifest.stat().st_size}
+        darus = {"metadata.json": same, "rddac_documentation.pdf": {"md5": "new", "size": 1}}
+
+        zenodo = {"metadata.json": same, "rddac_documentation.pdf": {"md5": "old", "size": 1}}
+        assert checker.find_problems(manifest, zenodo, False, darus) == [
+            "rddac_documentation.pdf: not the same file as on DaRUS"
+        ]
+        zenodo["rddac_documentation.pdf"]["md5"] = "new"
+        assert checker.find_problems(manifest, zenodo, False, darus) == []
+        assert checker.find_problems(manifest, zenodo, False) == []  # a local folder: nothing to compare

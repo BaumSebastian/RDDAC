@@ -100,13 +100,21 @@ def version_problems(manifest_path: Path, shown: str | None, major_only: bool) -
     return [f"version: shows {shown or 'no version'}, the manifest describes {expected}"]
 
 
-def find_problems(manifest_path: Path, found: dict[str, dict], complete: bool) -> list[str]:
-    """Return one line per mismatch. ``complete``: every file of the manifest must be there."""
+def find_problems(
+    manifest_path: Path, found: dict[str, dict], complete: bool, darus: dict[str, dict] | None = None
+) -> list[str]:
+    """Return one line per mismatch. ``complete``: every file of the manifest must be there.
+
+    ``darus``: the files on DaRUS. A file the manifest does not list, like the documentation
+    PDF, is compared with the file of the same name there.
+    """
     problems = []
+    listed = {"metadata.json"}
     for item in json.loads(manifest_path.read_text())["distribution"]:
         if item["@type"] != "cr:FileObject":
             continue
         name = item["name"]
+        listed.add(name)
         if name not in found:
             if complete:
                 problems.append(f"{name}: missing")
@@ -116,6 +124,9 @@ def find_problems(manifest_path: Path, found: dict[str, dict], complete: bool) -
             problems.append(f"{name}: not the file described in the manifest (different md5 or size)")
         if actual.get("url", item["contentUrl"]) != item["contentUrl"]:
             problems.append(f"{name}: the manifest links to another file ({item['contentUrl']})")
+    for name, actual in found.items():
+        if darus and name not in listed and name in darus and actual["md5"] != darus[name]["md5"]:
+            problems.append(f"{name}: not the same file as on DaRUS")
     if "metadata.json" not in found:
         problems.append("metadata.json: missing")
     elif found["metadata.json"]["md5"] != md5_of(manifest_path):
@@ -131,6 +142,7 @@ def main() -> None:
     where.add_argument("--draft", action="store_true", help="the unpublished DaRUS draft")
     args = parser.parse_args()
 
+    darus = None
     if args.folder:
         if not args.folder.is_dir():
             sys.exit(f"{args.folder} is not a folder")
@@ -142,14 +154,15 @@ def main() -> None:
             sys.exit(f"No DaRUS draft found, or the token may not read it ({error})")
     else:
         # Zenodo holds the teaser only, so the two big zips are not expected there.
+        darus = fetch_darus_files()
         places = [
-            ("DaRUS", fetch_darus_files(), True, (darus_version(), True)),
+            ("DaRUS", darus, True, (darus_version(), True)),
             ("Zenodo", zenodo_files(), False, (zenodo_version(), False)),
         ]
 
     failed = False
     for place, found, complete, version in places:
-        problems = find_problems(args.manifest, found, complete)
+        problems = find_problems(args.manifest, found, complete, darus)
         if version:
             problems += version_problems(args.manifest, *version)
         print(f"{place}: {'PROBLEMS' if problems else 'OK'}")

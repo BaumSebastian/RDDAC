@@ -54,16 +54,35 @@ for path in (data / "process_parameters.csv", data / "h5" / "sample.zip"):
         sys.exit(f"{path.name} is not the file described in docs/metadata.json (old dataset version?)")
 PY
 
-# Documentation PDF — from the source dir, else from the doc build in .helper.
-if [ -e "$SRC/rddac_documentation.pdf" ]; then
-  cp -L "$SRC/rddac_documentation.pdf" "$STAGE/rddac_documentation.pdf"
-  echo "Included rddac_documentation.pdf (from SRC)"
-elif [ -e "$ROOT/.helper/v1/documentation/rddac_documentation.pdf" ]; then
-  cp -L "$ROOT/.helper/v1/documentation/rddac_documentation.pdf" "$STAGE/rddac_documentation.pdf"
-  echo "Included rddac_documentation.pdf (from .helper)"
-else
-  echo "note: rddac_documentation.pdf not found — skipping" >&2
+# Documentation PDF: from the source dir, else the newest build in .helper, which is the
+# one the upload puts on DaRUS.
+PDF="$SRC/rddac_documentation.pdf"
+[ -e "$PDF" ] || PDF="$(ls "$ROOT"/.helper/v*/documentation/rddac_documentation.pdf 2>/dev/null | sort -V | tail -n 1)"
+if [ -z "$PDF" ] || [ ! -e "$PDF" ]; then
+  echo "rddac_documentation.pdf not found in $SRC or .helper/v*/documentation" >&2
+  exit 1
 fi
+cp -L "$PDF" "$STAGE/rddac_documentation.pdf"
+echo "Included rddac_documentation.pdf (from $PDF)"
+
+# The manifest does not list the PDF, so compare it with the file list of DaRUS
+# (reading the list is not a download).
+python3 - "$STAGE/rddac_documentation.pdf" <<'PY'
+import hashlib, json, sys, urllib.request
+from pathlib import Path
+
+url = (
+    "https://darus.uni-stuttgart.de/api/datasets/:persistentId/versions/:latest-published"
+    "?persistentId=doi:10.18419/DARUS-5589"
+)
+request = urllib.request.Request(url, headers={"User-Agent": "stage-teaser/1.0"})
+with urllib.request.urlopen(request, timeout=60) as response:
+    files = json.load(response)["data"]["files"]
+on_darus = {f["dataFile"]["filename"]: f["dataFile"]["md5"] for f in files}
+pdf = Path(sys.argv[1])
+if hashlib.md5(pdf.read_bytes()).hexdigest() != on_darus.get(pdf.name):
+    sys.exit(f"{pdf.name} is not the file published on DaRUS (old documentation?)")
+PY
 
 # 2. Bundle-level readme (HF's upload overwrites this with the dataset card).
 cp "$PUB/teaser/README.md" "$STAGE/README.md"
