@@ -25,8 +25,9 @@ the CI fetch reads DaRUS anonymously at tag time.
 # 1. DaRUS: upload everything to the draft (leave out --apply for a preview)
 python .helper/v2/upload.py push --version 3.0 --apply
 # 2. review the draft on DaRUS and click Publish once
-# 3. Zenodo: upload the teaser files by hand, with the new docs/metadata.json
-# 4. check both
+# 3. commit docs/metadata.json, then push the release tag
+# 4. Zenodo: upload the teaser files by hand, with the new docs/metadata.json
+# 5. check both
 python scripts/check_manifest.py
 ```
 
@@ -36,6 +37,9 @@ from the draft, uploads it last and checks the draft. All of this is one version
 
 If a big zip fails, upload it by hand to the draft and run step 1 again: files that are
 already there are skipped. Never upload `metadata.json` by hand before the data files.
+
+The release tag starts the upload to Kaggle and Hugging Face, which takes `metadata.json`
+from the repo. So step 3 comes before the tag.
 
 ## Manual upload commands (first publish / ad hoc)
 
