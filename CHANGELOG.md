@@ -7,6 +7,10 @@ independently of the package.
 
 ## [Unreleased]
 
+### Added
+- Documentation: the dataset overview shows the video of the production line, embedded
+  from the video server of the University of Stuttgart.
+
 ### Changed
 - Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
   `scripts/check_manifest.py` reports when DaRUS or Zenodo show another dataset version

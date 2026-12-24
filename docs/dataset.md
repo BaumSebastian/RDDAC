@@ -33,6 +33,15 @@ Three process parameters are varied on a full grid; every combination is a **cat
 
 Each experiment runs two operations end to end. OP10 is the deep drawing step: the blank holder presses the sheet against the die, the punch travels down, and the tools are released. OP20 then cuts the formed cup. The part is laser-scanned after each operation, so both intermediate and final geometry are captured.
 
+The parts were made in continuous production from a steel strip: the strip runs from the coil through the sheet thickness gauge and the lubrication unit into the press. The video shows the line and the tool in operation:
+
+<video controls playsinline preload="metadata" width="700">
+  <source src="https://engage.tik.uni-stuttgart.de/static/mh_default_org/engage-player/1e514fe3-c195-477d-8ff9-9c51ee78cf98/5a727e0c-baeb-4dc3-8b5e-4065429c3821/SPP_2422-Werkzeug_1080p.mp4#t=0.1" type="video/mp4">
+  <source src="https://ocstream.tik.uni-stuttgart.de/opencast-engage/smil:engage-player_1e514fe3-c195-477d-8ff9-9c51ee78cf98_presenter.smil/playlist.m3u8" type="application/x-mpegURL">
+</video>
+
+*Continuous production at the Institute for Metal Forming Technology (IFU), University of Stuttgart. The video is hosted by the university. If it does not play here, watch it on the [project page](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/).*
+
 ## Measurement modalities
 
 Four raw modalities are recorded per experiment (see [HDF5 structure](hdf5-structure.md) for exact shapes and units). The single-experiment figures below all show experiment `0000`; the traverse heatmaps show category 2 (concave, 100 kN, fine oil).
