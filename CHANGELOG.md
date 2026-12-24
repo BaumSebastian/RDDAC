@@ -10,8 +10,18 @@ independently of the package.
 ### Added
 - Documentation: the dataset overview shows the video of the production line, embedded
   from the video server of the University of Stuttgart.
+- Documentation: new section *Material and coils* in the dataset overview with the three
+  coils, their thickness signatures and the categories on each coil, and a warning that the
+  coil is not independent of the process parameters. The point cloud page notes that the
+  alignment uses the measured sheet thickness and oil film, and how far the part position
+  varies in the scans.
 
 ### Changed
+- Documentation: the sheet thickness traverse is described as it was measured (across the
+  strip, at right angles to the rolling direction, one reading per millimetre) with the
+  scatter of the readings. The caption of the category 2 heatmap no longer calls its pattern
+  a coil-to-coil variation. The laser scan axes are named with the rolling direction, and
+  the relationship to DDACS notes the in-plane isotropy of the simulations.
 - Publishing: the Zenodo record takes its version from `docs/metadata.json`, and
   `scripts/check_manifest.py` reports when DaRUS or Zenodo show another dataset version
   than the manifest describes. Tests keep the package default version equal to it.

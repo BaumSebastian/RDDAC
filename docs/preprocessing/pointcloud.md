@@ -19,7 +19,7 @@ The `pointcloud` stage turns the raw laser-scan grids (`pointcloud/{op10,op20}/z
 
 ## Why this stage exists
 
-Raw scans carry measurement artifacts, most prominently **fins**: locally smooth, wing-like surfaces at draw-in and cut edges that are not part of the physical part. They survive naive filters precisely because they are locally smooth; detecting them reliably needs cross-sample context. The scans are also uncalibrated and each sits in its own scanner frame, so cross-experiment or sim-to-real comparisons need calibration and registration first.
+Raw scans carry measurement artifacts, most prominently **fins**: locally smooth, wing-like surfaces at draw-in and cut edges that are not part of the physical part. They survive naive filters precisely because they are locally smooth; detecting them reliably needs cross-sample context. The scans are also uncalibrated and each sits in its own scanner frame, so cross-experiment or sim-to-real comparisons need calibration and registration first. The parts always lie in the same orientation, but not at the same place, and the scans contain no fixture reference or marker: for 95 % of the scans the position varies within about 5 cm along the scanning direction (y) and 4 mm along the laser line (x), and the rotation about the vertical axis stays below about 1° for OP10 and 2° for OP20.
 
 ## Processing steps
 
@@ -37,6 +37,9 @@ Raw scans carry measurement artifacts, most prominently **fins**: locally smooth
 4. **Simulation matching + ICP**: the matching simulation is selected by geometry and blankholder force (hard) plus sheet thickness and oil-derived friction coefficient (soft, nearest); the scan is rigidly aligned to it in two seeded, reproducible ICP passes: a first pass on all inlier points brings the scan into the simulation frame; a second pass **anchored on the cup** (bottom and walls, every point more than `icp_anchor_height_mm` above the simulation's flange level) fixes the pose. The flange, the region most affected by springback and draw-in, therefore does not bias the alignment, and the remaining wall and radius deviations belong to the part. The z offset is fixed at the cup centre after each pass; the stamped `icp_rotation`/`icp_translation` is the complete transform from the scanner frame.
 5. **RF fin classifier**: a random forest over local surface features plus three cross-sample features in a registered common frame: a position prior $P(\text{outlier}\mid\text{position})$, the slope-normalized deviation from the consensus surface, and the registered coordinates. Removal uses `predict_proba` against a configurable threshold, the precision/recall knob.
 6. **Final sweep**: small 3D components orphaned by the removal are dropped.
+
+!!! note "The alignment uses the measured sheet thickness and oil film"
+    The simulation a scan is aligned to is chosen with the measured mean sheet thickness and oil film of that part (step 4). The processed point clouds therefore carry a trace of these two measurements. If your task is to predict them, or the process parameters, from the scans, align the raw scans yourself: register every scan to one fixed reference per geometry (one chosen scan, the mean of a few scans or a single simulation) and use the cup bottom and walls for the registration, as step 4 does. [Custom processing](custom.md) shows how to replace the stage.
 
 <img src="../../images/preprocessing/pointcloud_processing_concave_op10.png" width="900">
 <img src="../../images/preprocessing/pointcloud_processing_concave_op20.png" width="900">

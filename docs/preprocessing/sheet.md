@@ -19,7 +19,7 @@ The traverse starts at the workpiece edge, so the first few readings are initial
 1. **Tail selection**: only the last 200 readings are kept; the discarded head is the unstable initialization region.
 2. **Position normalization**: positions are shifted to start at 0, giving all experiments the same spatial reference.
 3. **Error-code masking**: negative readings become `NaN`. They are masked, **not interpolated**: how to treat missing thickness is a modeling decision that belongs to the consumer, not to preprocessing.
-4. **Quantization**: thickness to 0.01 µm, position to 0.01 mm (sensor datasheet resolutions).
+4. **Quantization**: thickness to 0.01 µm, position to 0.01 mm (sensor datasheet resolutions). These are the resolutions of the stored values, not the accuracy of the measurement: neighbouring readings of one traverse scatter by about 2 µm (see the [dataset overview](../dataset.md#measurement-modalities)).
 
 <img src="../../images/preprocessing/sheet_processing.png" width="700">
 

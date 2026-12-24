@@ -64,7 +64,7 @@ Before forming, two line measurements are taken on the flat blank, the sheet thi
 
 *One measurement line per part on the flat blank: sheet thickness before lubrication, oil film after.*
 
-**Sheet thickness traverse**: a thickness sensor traverses the blank along that line and records the material thickness in µm, capturing the manufacturing tolerances of the sheet metal coil.
+**Sheet thickness traverse**: a laser thickness gauge (GESCO OTM-LC20 ZR) travels across the strip from edge to edge while the strip stands still, and records the material thickness in µm with one reading per millimetre. The line therefore runs at right angles to the rolling direction and lies at the same place on every blank. The thickness along the rolling direction within a blank is not measured, and every blank is measured once. Neighbouring readings of one traverse scatter by about 2 µm, and the mean of a traverse repeats within about 1.5 µm between neighbouring parts (both estimated from the raw data of all parts).
 
 <img src="../images/example_sheet.png" width="700">
 
@@ -72,7 +72,7 @@ Before forming, two line measurements are taken on the flat blank, the sheet thi
 
 <img src="../images/agg_sheet_heatmap.png" width="700">
 
-*Sheet thickness traverses of all parts of category 2 side by side, the coil-to-coil variation of the raw material.*
+*Sheet thickness traverses of all parts of category 2 side by side. This category is the start of a coil, where the thickness rises by 20 to 30 µm roughly every 10 parts (see [Material and coils](#material-and-coils)).*
 
 **Oil film traverse**: an AMEPA oil film meter traverses the lubricated blank and records the oil area density in g/m². The three oil types of the parameter grid differ in this applied pattern.
 
@@ -84,7 +84,7 @@ Before forming, two line measurements are taken on the flat blank, the sheet thi
 
 *Oil film traverses of all parts of category 2 side by side, the scatter of the lubrication pattern across repetitions.*
 
-**3D laser scans**: a Keyence LJ-X8400 laser line scanner captures the formed part after deep drawing (OP10) and again after cutting (OP20), recording a height and a luminescence buffer on a 3200 x 2000 pixel grid (6.4 million points per scan).
+**3D laser scans**: a Keyence LJ-X8400 laser line scanner captures the formed part after deep drawing (OP10) and again after cutting (OP20), recording a height and a luminescence buffer on a 3200 x 2000 pixel grid (6.4 million points per scan). The laser line is the x axis of the grid (3200 points) and the scanning direction the y axis (2000 profiles); the rolling direction of the sheet is y. The parts always lie in the same orientation, but their position in the scan varies by a few centimetres (see [Point clouds](preprocessing/pointcloud.md#why-this-stage-exists)).
 
 <img src="../images/example_scan_op20.png" width="700">
 
@@ -98,6 +98,23 @@ The same buffers plot directly as a 3D point cloud: `rddac.scan_to_pointcloud` t
 
 !!! note "Raw sensor data"
     The scan `z` and `luminescence` buffers are stored in **uncalibrated sensor units**, and the number of samples `n` in the force and traverse tables varies per experiment; this is deliberately the raw data as recorded. The optional [preprocessing](preprocessing/index.md) step (`rddac preprocess`) derives calibrated, cleaned, fixed-shape data into a separate processed layer; the published files stay raw.
+
+## Material and coils
+
+The sheet material is DP600 dual-phase steel with a nominal thickness of 1 mm, fed as a strip of 210 mm width. All {{ experiment_count() }} parts come from **three coils of the same batch**. In the data the coil never changes within a category, and each coil has its own thickness signature:
+
+| Coil | Mean thickness | Gradient across the width | Categories | Experiment ids |
+|-----:|---------------:|--------------------------:|------------|----------------|
+| 1 | 992 µm | −6 µm | 0, 1, 3 to 8 (concave, all but 100 kN fine) | 0000-0499, 1000-4499 |
+| 2 | 990 µm | +7 µm | 2 (concave, 100 kN, fine), 12 (convex, 300 kN, coarse), 15 to 17 (convex, 500 kN) | 0500-0999, 6000-6499, 7500-8999 |
+| 3 | 986 µm | −8 µm | 9 to 11 (convex, 100 kN), 13 and 14 (convex, 300 kN, medium and fine) | 4500-5999, 6500-7499 |
+
+The gradient is the slope of a straight line through a thickness traverse, given per 200 mm of strip width in the direction of increasing `sensor_position`. The assignment is derived from the data: the median traverse of each category, grouped into three clusters. A category lies at most 2.9 µm (root mean square) from the mean traverse of its own coil, and the mean traverses of two coils differ by at least 4.4 µm. The lab notes of the experiments agree with this grouping, with one exception: they place category 1 at the start of coil 2, while its measured traverse is that of coil 1.
+
+Category 2 is the start of coil 2. There the mean thickness of a part rises by 20 to 30 µm roughly every 10 parts, and the maximum press force follows (correlation 0.83). The variation is therefore in the material and not in the sensor.
+
+!!! warning "The coil is not independent of the process parameters"
+    Geometry and blankholder force are partly tied to the coil: all convex 100 kN parts, for example, are on coil 3. A model can read the coil from the sheet thickness and with it a part of the category label. Keep this in mind when the sheet thickness is a model input and the process parameters are the target, and when you design your own splits.
 
 ## Missing measurements
 
@@ -115,6 +132,8 @@ Filter them out before streaming a view that touches the affected groups, e.g. `
 RDDAC is the experimental counterpart to the [DDACS](https://ddacs.readthedocs.io) dataset of LS-DYNA simulations: same modified quadratic cup, same DP600 steel, same two-stage OP10/OP20 process. The DDACS release contains a matching sub study (the `rddac` column of its `process_parameters.csv`) whose simulations correspond to the RDDAC parameter grid; they are published in the DDACS dataset as a single archive, `rddac.zip` ({{ simulation_download_size() }}, [doi:10.18419/DARUS-4801](https://doi.org/10.18419/DARUS-4801)).
 
 `rddac download` fetches those simulations alongside the measurements into `./data/simulation` by default; pass `--no-sim` to skip them. The accompanying paper, [*Statistical Analysis of Simulation to Reality Deviation in Deep Drawing with a Benchmark Dataset*](https://doi.org/10.1007/s12666-026-03870-5), characterises the deviation between the two.
+
+The simulations use the LS-DYNA material model `MAT_KINEMATIC_HARDENING_TRANSVERSELY_ANISOTROPIC`, which treats the sheet as isotropic within its plane. The real sheet has a rolling direction (the y axis of the scans), so measured parts can differ between x and y where the simulation does not.
 
 The `rddac` package API mirrors `ddacs` one to one, so analysis code moves between the two datasets by swapping the import.
 
