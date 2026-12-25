@@ -103,3 +103,10 @@ Data files bundled with the package are **not** MIT: the fin labels (`rddac/_pre
   doi={10.1007/s12666-026-03870-5}
 }
 ```
+
+## Related links
+
+- [Research project](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/): subproject 09 of the priority programme SPP 2422 at the Institute for Metal Forming Technology (IFU), University of Stuttgart. The page shows a video of the production line.
+- [SPP 2422](https://www.ifu.uni-stuttgart.de/en/spp-2422/): the priority programme *Data-Driven Process Modelling in Forming Technology*.
+- [DDACS](https://github.com/BaumSebastian/DDACS): the simulations of this process, with their own [documentation](https://ddacs.readthedocs.io) and [dataset](https://doi.org/10.18419/DARUS-4801).
+- RDDAC: [documentation](https://rddac.readthedocs.io), [dataset on DaRUS](https://doi.org/10.18419/DARUS-5589), [paper](https://doi.org/10.1007/s12666-026-03870-5), [source code](https://github.com/BaumSebastian/RDDAC).

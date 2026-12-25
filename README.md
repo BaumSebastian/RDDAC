@@ -11,6 +11,7 @@
 [![DOI](https://img.shields.io/badge/DOI-10.18419%2FDARUS--5589-blue.svg)](https://doi.org/10.18419/DARUS-5589)
 [![DaRUS file downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdarus.uni-stuttgart.de%2Fapi%2Fdatasets%2F%3ApersistentId%2Fdownload%2Fcount%3FpersistentId%3Ddoi%3A10.18419%2FDARUS-5589&query=%24.downloadCount&label=DaRUS%20file%20downloads&color=blue)](https://doi.org/10.18419/DARUS-5589)
 [![Paper](https://img.shields.io/badge/paper-Trans%20Indian%20Inst%20Met-red.svg)](https://doi.org/10.1007/s12666-026-03870-5)
+[![Project: SPP 2422](https://img.shields.io/badge/project-SPP_2422-orange.svg)](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/)
 
 <div align="center">
 
@@ -48,6 +49,7 @@ A Croissant-native Python package for accessing the [RDDAC Dataset](https://daru
 - [Tutorials](#tutorials)
 - [Version compatibility](#version-compatibility)
 - [Citation](#citation)
+- [Related links](#related-links)
 - [Development](#development)
 - [License](#license)
 
@@ -171,6 +173,13 @@ The `rddac` package major version tracks the DaRUS dataset major version: each p
   doi={10.1007/s12666-026-03870-5}
 }
 ```
+
+## Related links
+
+- [Research project](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/): subproject 09 of the priority programme SPP 2422 at the Institute for Metal Forming Technology (IFU), University of Stuttgart. The page shows a video of the production line.
+- [SPP 2422](https://www.ifu.uni-stuttgart.de/en/spp-2422/): the priority programme *Data-Driven Process Modelling in Forming Technology*.
+- [DDACS](https://github.com/BaumSebastian/DDACS): the simulations of this process, with their own [documentation](https://ddacs.readthedocs.io) and [dataset](https://doi.org/10.18419/DARUS-4801).
+- RDDAC: [documentation](https://rddac.readthedocs.io), [dataset on DaRUS](https://doi.org/10.18419/DARUS-5589), [paper](https://doi.org/10.1007/s12666-026-03870-5), [source code](https://github.com/BaumSebastian/RDDAC).
 
 ## Development
 

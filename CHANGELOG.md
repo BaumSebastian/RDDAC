@@ -8,6 +8,8 @@ independently of the package.
 ## [Unreleased]
 
 ### Added
+- Documentation: the README and the start page link the research project (SPP 2422,
+  subproject 09) with a badge and a section *Related links*.
 - Documentation: the dataset overview shows the video of the production line, embedded
   from the video server of the University of Stuttgart.
 - Documentation: the video player shows the first frame of the video as a preview, and a
