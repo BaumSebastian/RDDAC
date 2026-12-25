@@ -17,3 +17,39 @@
   --md-accent-fg-color:         #A78BFA;
   --md-typeset-a-color:         #A78BFA;
 }
+
+/* Embedded video: the frame carries a note that javascripts/video.js shows when the video cannot be loaded. */
+.video-frame {
+  position: relative;
+  max-width: 700px;
+}
+.video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.video-frame .video-unavailable {
+  display: none;
+}
+.video-frame.is-unavailable video {
+  filter: brightness(0.4);
+}
+.video-frame.is-unavailable .video-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 12%;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+.video-frame.is-unavailable .video-unavailable a {
+  color: #fff;
+  text-decoration: underline;
+  pointer-events: auto;
+}

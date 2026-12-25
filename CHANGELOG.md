@@ -10,6 +10,8 @@ independently of the package.
 ### Added
 - Documentation: the dataset overview shows the video of the production line, embedded
   from the video server of the University of Stuttgart.
+- Documentation: the video player shows the first frame of the video as a preview, and a
+  note with the link to the project page when the video cannot be loaded.
 - Documentation: new section *Material and coils* in the dataset overview with the three
   coils, their thickness signatures and the categories on each coil, and a warning that the
   coil is not independent of the process parameters. The point cloud page notes that the

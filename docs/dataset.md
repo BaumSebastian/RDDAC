@@ -35,10 +35,13 @@ Each experiment runs two operations end to end. OP10 is the deep drawing step: t
 
 The parts were made in continuous production from a steel strip: the strip runs from the coil through the sheet thickness gauge and the lubrication unit into the press. The video shows the line and the tool in operation:
 
-<video controls playsinline preload="metadata" width="700">
-  <source src="https://engage.tik.uni-stuttgart.de/static/mh_default_org/engage-player/1e514fe3-c195-477d-8ff9-9c51ee78cf98/5a727e0c-baeb-4dc3-8b5e-4065429c3821/SPP_2422-Werkzeug_1080p.mp4#t=0.1" type="video/mp4">
-  <source src="https://ocstream.tik.uni-stuttgart.de/opencast-engage/smil:engage-player_1e514fe3-c195-477d-8ff9-9c51ee78cf98_presenter.smil/playlist.m3u8" type="application/x-mpegURL">
-</video>
+<div class="video-frame">
+  <video controls playsinline preload="metadata" width="700" poster="../images/video_production_line.jpg">
+    <source src="https://engage.tik.uni-stuttgart.de/static/mh_default_org/engage-player/1e514fe3-c195-477d-8ff9-9c51ee78cf98/5a727e0c-baeb-4dc3-8b5e-4065429c3821/SPP_2422-Werkzeug_1080p.mp4" type="video/mp4">
+    <source src="https://ocstream.tik.uni-stuttgart.de/opencast-engage/smil:engage-player_1e514fe3-c195-477d-8ff9-9c51ee78cf98_presenter.smil/playlist.m3u8" type="application/x-mpegURL">
+  </video>
+  <p class="video-unavailable" hidden><span>The video cannot be loaded here: the connection to the video server of the University of Stuttgart failed or is blocked. Watch it on the <a href="https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/">project page</a>.</span></p>
+</div>
 
 *Continuous production at the Institute for Metal Forming Technology (IFU), University of Stuttgart. The video is hosted by the university. If it does not play here, watch it on the [project page](https://www.ifu.uni-stuttgart.de/en/spp-2422/teilprojekte/page-00004/).*
 
