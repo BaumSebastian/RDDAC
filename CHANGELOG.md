@@ -20,6 +20,16 @@ independently of the package.
   alignment uses the measured sheet thickness and oil film, and how far the part position
   varies in the scans.
 
+### Fixed
+- Point cloud preprocessing: a stored fin classifier is retrained once after this update. The
+  alignment change of 1.1.2 altered the data the classifier is trained on, but the model version
+  was not raised, so a model that was trained before 1.1.2 kept being used. In the checked
+  parts such a model sorted out other points for fewer than 0.1 % of a scan than a model from
+  a fresh run, and the median deviation from the simulation per region moved by less than
+  0.001 mm. Run `rddac preprocess pointcloud --overwrite` to make existing processed files
+  equal to a fresh run. A test now fails when the code behind the training data changes
+  without a decision about the model version.
+
 ### Changed
 - Documentation: the sheet thickness traverse is described as it was measured (across the
   strip, at right angles to the rolling direction, one reading per millimetre) with the

@@ -23,8 +23,13 @@ import sklearn
 
 from .. import defaults as d
 
-#: Bump when the feature schema or bundle layout changes (forces retrain).
-SCHEMA_VERSION = 2  # 2: cup-anchored two-pass alignment (sim-distance features changed)
+#: Bump when the training data, the feature schema or the bundle layout changes (forces retrain).
+#: tests/test_preprocess_model_version.py fails when the code behind the training data changes
+#: without a decision about this number.
+#: 2: cup-anchored two-pass alignment (sim-distance features changed)
+#: 3: ICP sample from a voxel grid and centering on the deck outline, both from 1.1.2
+#:    (aligned z and sim-distance features changed)
+SCHEMA_VERSION = 3
 SIMDIST_METHOD = "kd"
 
 CACHE_SUBDIR = Path("models") / "pointcloud_fin_rf"
